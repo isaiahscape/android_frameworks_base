@@ -185,6 +185,13 @@
     <string-array name="wifi_known_signers">
     </string-array>
 
+    <!-- SHA-256 certificate digests that may hold the signature permissions Nectarlink Services
+         needs. It is preinstalled with its own release key, because the NectarLink app only
+         trusts that key and not the platform key. -->
+    <string-array name="config_nectarlinkServicesKnownSigners" translatable="false">
+        <item>e055b7e6a622168da36e7b9f730369c8f140e5ba87df1e16f31fd754434eea0d</item>
+    </string-array>
+
     <!-- Device-specific array of SIM slot indexes which are are embedded eUICCs.
          e.g. If a device has two physical slots with indexes 0, 1, and slot 1 is an
          eUICC, then the value of this array should be:
