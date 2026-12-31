@@ -100,6 +100,7 @@ import android.compat.testing.PlatformCompatChangeRule;
 import android.content.ComponentName;
 import android.content.pm.ActivityInfo;
 import android.content.pm.ActivityInfo.ScreenOrientation;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.ConstrainDisplayApisConfig;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
@@ -770,6 +771,43 @@ public class SizeCompatTests extends WindowTestsBase {
         prepareUnresizable(mActivity, SCREEN_ORIENTATION_LANDSCAPE);
 
         assertFalse(mActivity.areBoundsLetterboxed());
+    }
+
+    @Test
+    public void testPortraitActivityInLandscapeBubble_fillsBubble() {
+        setUpLandscapeBubble();
+        prepareLimitedBounds(mActivity, SCREEN_ORIENTATION_PORTRAIT, false /* isUnresizable */);
+
+        assertEquals(mTask.getBounds(), mActivity.getBounds());
+        assertFalse(mActivity.areBoundsLetterboxed());
+    }
+
+    @Test
+    public void testPortraitGameInLandscapeBubble_letterboxed() {
+        setUpLandscapeBubble();
+        mActivity.info.applicationInfo.category = ApplicationInfo.CATEGORY_GAME;
+        prepareLimitedBounds(mActivity, SCREEN_ORIENTATION_PORTRAIT, false /* isUnresizable */);
+
+        assertTrue(mActivity.getBounds().width() < mTask.getBounds().width());
+        assertTrue(mActivity.areBoundsLetterboxed());
+    }
+
+    @Test
+    public void testPortraitActivityInLandscapeMultiWindow_notBubble_letterboxed() {
+        setUpLandscapeBubble();
+        mTask.setForceExcludedFromRecents(false);
+        prepareLimitedBounds(mActivity, SCREEN_ORIENTATION_PORTRAIT, false /* isUnresizable */);
+
+        assertTrue(mActivity.getBounds().width() < mTask.getBounds().width());
+        assertTrue(mActivity.areBoundsLetterboxed());
+    }
+
+    private void setUpLandscapeBubble() {
+        setUpDisplaySizeWithApp(2400, 1080);
+        mTask.setWindowingMode(WINDOWING_MODE_MULTI_WINDOW);
+        mTask.setForceExcludedFromRecents(true);
+        mTask.setLaunchAdjacentDisabled(true);
+        mTask.setBounds(200, 142, 2269, 853);
     }
 
     @Test

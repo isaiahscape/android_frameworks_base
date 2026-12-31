@@ -8009,7 +8009,9 @@ final class ActivityRecord extends WindowToken {
                 newParentConfiguration.windowConfiguration.getWindowingMode();
 
         // Bubble activities should always fill their parent and should not be letterboxed.
+        final boolean shouldFillBubble = shouldFillBubble(newParentConfiguration);
         final boolean isFixedOrientationLetterboxAllowed = !getLaunchedFromBubble()
+                && !shouldFillBubble
                 && (parentWindowingMode == WINDOWING_MODE_MULTI_WINDOW
                         || parentWindowingMode == WINDOWING_MODE_FULLSCREEN
                         || AppCompatCameraPolicy.isFreeformLetterboxingForCameraAllowed(this)
@@ -8052,6 +8054,8 @@ final class ActivityRecord extends WindowToken {
                 resolvedConfig, newParentConfiguration);
 
         if (isFixedOrientationLetterboxAllowed
+                // Can still be letterboxed for aspect ratio.
+                || shouldFillBubble
                 || scmPolicy.hasAppCompatDisplayInsetsWithoutInheritance()
                 // In fullscreen, can be letterboxed for aspect ratio.
                 || !inMultiWindowMode()) {
@@ -8101,6 +8105,25 @@ final class ActivityRecord extends WindowToken {
         sandboxPolicy.resetTmpOverrides();
 
         logAppCompatState();
+    }
+
+    /**
+     * Returns whether this is a portrait activity in a landscape bubble that should fill the bubble
+     * instead of being letterboxed for its fixed orientation. {@link #getLaunchedFromBubble()} only
+     * covers the first activity of a chat bubble, so this also handles app bubbles and activities
+     * started later. Games and activities that can't be resized stay letterboxed.
+     */
+    private boolean shouldFillBubble(@NonNull Configuration parentConfig) {
+        return task != null && task.isAttached()
+                // Only bubbles set both of these.
+                && task.isForceExcludedFromRecents() && task.isLaunchAdjacentDisabled()
+                && parentConfig.windowConfiguration.getWindowingMode()
+                        == WINDOWING_MODE_MULTI_WINDOW
+                && parentConfig.orientation == ORIENTATION_LANDSCAPE
+                && getRequestedConfigurationOrientation() == ORIENTATION_PORTRAIT
+                && info.applicationInfo.category != ApplicationInfo.CATEGORY_GAME
+                && getAppCompatDisplayInsets() == null
+                && !shouldCreateAppCompatDisplayInsets();
     }
 
     /**
